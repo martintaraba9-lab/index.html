@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Burger House Kvašov | Oficiálna stránka</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- ZÁKLAD --- */
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Roboto', sans-serif; scroll-behavior:smooth; }
+        body { background:#0a0a0a; color:white; overflow-x: hidden; }
+
+        /* --- SIDEBAR --- */
+        .sidebar { position: fixed; left:-280px; top:0; width:260px; height:100%; background:#111; padding-top:80px; transition:0.4s; z-index:1000; border-right: 2px solid #ff6a00; }
+        .sidebar a { display:block; padding:18px 30px; color:#eee; text-decoration:none; font-size:18px; transition:0.3s; border-bottom: 1px solid #222; }
+        .sidebar a:hover { background:#ff6a00; color:white; padding-left: 40px; }
+        .sidebar.active { left:0; }
+        
+        .menu-btn { position: fixed; top:20px; left:20px; font-size:28px; cursor:pointer; z-index:1100; color:white; background: #ff6a00; width: 55px; height: 55px; display: flex; align-items: center; justify-content: center; border-radius: 50%; border: none; box-shadow: 0 5px 20px rgba(255,106,0,0.5); }
+
+        /* --- KOŠÍK FLOAT BUTTON --- */
+        .cart-btn { position: fixed; top:20px; right:20px; background:#ff6a00; color:white; width:60px; height:60px; border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; z-index:1100; box-shadow: 0 5px 20px rgba(255,106,0,0.5); font-weight:bold; }
+        .cart-count { position:absolute; top:0; right:0; background:white; color:#ff6a00; width:22px; height:22px; border-radius:50%; font-size:12px; display:flex; align-items:center; justify-content:center; }
+
+        /* --- SEKCIJE --- */
+        section { min-height:100vh; padding:100px 20px; display:flex; flex-direction:column; align-items:center; position:relative; background-size: cover; background-position: center; background-attachment: fixed; }
+        section::before { content:""; position:absolute; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.75); z-index:1; }
+        section * { position:relative; z-index:2; }
+
+        h1, h2 { color:#ff6a00; text-align:center; text-transform: uppercase; letter-spacing: 3px; margin-bottom: 30px; }
+        h1 { font-size: clamp(35px, 8vw, 75px); text-shadow: 3px 3px 20px rgba(0,0,0,1); }
+        h2 { font-size: 40px; }
+
+        .btn-main { margin-top:30px; padding:18px 45px; background:#ff6a00; color:white; text-decoration:none; border-radius:50px; font-weight:bold; text-transform:uppercase; transition: 0.3s; box-shadow: 0 10px 20px rgba(255,106,0,0.3); cursor: pointer; border: none; }
+
+        /* --- KARTY A OBJEDNÁVANIE --- */
+        .container { width: 100%; max-width: 1300px; }
+        .menu-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:30px; }
+        .card { background:rgba(22, 22, 22, 0.9); border-radius:15px; overflow:hidden; transition:0.4s; border: 1px solid #333; display: flex; flex-direction: column; }
+        .card:hover { border-color: #ff6a00; }
+        .card-img { width: 100%; height: 200px; cursor: pointer; overflow: hidden; }
+        .card-img img { width: 100%; height: 100%; object-fit: cover; transition: 0.5s; }
+        .card-img:hover img { transform: scale(1.1); }
+        .card-body { padding: 20px; flex-grow: 1; text-align: center; }
+        .price { background: #ff6a00; color: white; padding: 5px 12px; border-radius: 8px; font-weight: bold; margin-bottom: 15px; display: inline-block; }
+
+        .order-zone { margin-top: 15px; min-height: 45px; }
+        .btn-order { background: transparent; border: 2px solid #ff6a00; color: #ff6a00; padding: 8px 20px; border-radius: 20px; cursor: pointer; font-weight: bold; width: 100%; transition: 0.3s; }
+        .btn-order:hover { background: #ff6a00; color: white; }
+        
+        .qty-controls { display: none; align-items: center; justify-content: space-between; background: #222; border-radius: 20px; padding: 5px; }
+        .qty-btn { width: 35px; height: 35px; border-radius: 50%; border: none; background: #444; color: white; cursor: pointer; font-size: 20px; }
+        .qty-val { font-size: 18px; font-weight: bold; color: #ff6a00; }
+        .btn-ok { background: #ff6a00; color: white; border: none; padding: 8px 15px; border-radius: 15px; cursor: pointer; font-weight: bold; }
+
+        /* --- MODALY --- */
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); display: none; justify-content: center; align-items: center; z-index: 2000; padding: 20px; }
+        .modal-content { background: #111; padding: 30px; border-radius: 20px; max-width: 500px; width: 100%; border: 2px solid #ff6a00; position: relative; max-height: 90vh; overflow-y: auto; }
+        .close-btn { position: absolute; top: 15px; right: 20px; font-size: 30px; color: #ff6a00; cursor: pointer; }
+        
+        .nutri-table { width: 100%; margin-top: 20px; border-collapse: collapse; }
+        .nutri-table td { padding: 12px 5px; border-bottom: 1px solid #333; }
+        .nutri-table td:last-child { text-align: right; color: #ff6a00; font-weight: bold; }
+
+        .cart-item { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #333; }
+        .checkout-box { margin-top: 20px; border-top: 2px solid #ff6a00; padding-top: 20px; }
+        select, input { width: 100%; padding: 12px; margin: 10px 0; background: #222; border: 1px solid #444; color: white; border-radius: 10px; }
+        
+        footer { padding: 40px; text-align: center; background: #000; color: #555; }
+    </style>
+</head>
+<body>
+
+    <button class="menu-btn" onclick="toggleMenu()">☰</button>
+    
+    <div class="cart-btn" onclick="openCart()">
+        🛒 <div class="cart-count" id="cart-count">0</div>
+    </div>
+
+    <nav class="sidebar" id="sidebar">
+        <a href="#domov" onclick="closeMenu()">Domov</a>
+        <a href="#menu" onclick="closeMenu()">Burgre</a>
+        <a href="#napoje" onclick="closeMenu()">Nápoje</a>
+        <a href="#onas" onclick="closeMenu()">O nás</a>
+        <a href="#kontakt" onclick="closeMenu()">Kontakt</a>
+    </nav>
+
+    <section id="domov" style="background-image: url('https://images.unsplash.com/photo-1550547660-d9450f859349?q=80&w=1920');">
+        <h1>Burger House Kvašov</h1>
+        <p style="font-size: 24px;">Najlepšie burgre v okolí!</p>
+        <a href="#menu" class="btn-main" style="text-decoration: none; display: inline-block;">Hladný? Ideme na to!</a>
+    </section>
+
+    <section id="menu" style="background-image: url('https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?q=80&w=1920');">
+        <div class="container">
+            <h2>Naše Burgre</h2>
+            <div class="menu-grid" id="burger-container"></div>
+        </div>
+    </section>
+
+    <section id="napoje" style="background-image: url('https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?q=80&w=1920');">
+        <div class="container">
+            <h2>Nápoje</h2>
+            <div class="menu-grid" id="drinks-container"></div>
+        </div>
+    </section>
+
+    <section id="onas" style="background-image: url('https://images.unsplash.com/photo-1552566626-52f8b828add9?q=80&w=1920');">
+        <h2>O nás</h2>
+        <div style="max-width: 800px; text-align: center; font-size: 20px; line-height: 1.6; background: rgba(0,0,0,0.6); padding: 40px; border-radius: 20px; border: 1px solid #ff6a00;">
+            Burger House Kvašov vznikol z lásky k poctivému jedlu. Naším cieľom je prinášať tie najlepšie chute priamo na váš tanier, pričom používame len čerstvé suroviny od overených dodávateľov.
+        </div>
+    </section>
+
+    <section id="kontakt" style="background-image: url('https://images.unsplash.com/photo-1534536281715-e28d76689b4d?q=80&w=1920');">
+        <h2>Kontakt</h2>
+        <div class="menu-grid" style="width: 100%; max-width: 900px;">
+            <div class="card" style="padding: 30px; text-align: center;"><h3>📍 Adresa</h3><p>Kvašov 177, 020 62</p></div>
+            <div class="card" style="padding: 30px; text-align: center;"><h3>📞 Telefón</h3><p>+421 900 111 222</p></div>
+            <div class="card" style="padding: 30px; text-align: center;"><h3>🕒 Otvorené</h3><p>Denne: 11:00 - 21:00</p></div>
+        </div>
+    </section>
+
+    <div id="cartModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeCart()">&times;</span>
+            <h2 style="margin-bottom: 20px;">Váš košík</h2>
+            <div id="cart-items-list"></div>
+            <h3 id="total-price" style="text-align: right; margin-top: 20px; color: #ff6a00;">Spolu: 0.00 €</h3>
+            
+            <div class="checkout-box">
+                <label>Spôsob dopravy:</label>
+                <select id="shipping">
+                    <option value="Babetta">Na Babette (vietor vo vlasoch)</option>
+                    <option value="Seat">Seat (pohodlne a rýchlo)</option>
+                </select>
+
+                <label>Spôsob platby:</label>
+                <select id="payment">
+                    <option value="Objatie">Objatie (veľmi vrúcne)</option>
+                    <option value="Pusinka">Pusinka (len pre odvážnych)</option>
+                </select>
+                
+                <button class="btn-main" style="width: 100%;" onclick="orderFinish()">Odoslať objednávku</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="itemModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="document.getElementById('itemModal').style.display='none'">&times;</span>
+            <h3 id="m-title"></h3>
+            <p id="m-desc" style="color: #bbb; margin: 15px 0; line-height: 1.4;"></p>
+            <table class="nutri-table">
+                <tr><td>Hmotnosť/Objem</td><td id="m-weight"></td></tr>
+                <tr><td>Energia (Kalórie)</td><td id="m-cal"></td></tr>
+                <tr><td>Bielkoviny</td><td id="m-protein"></td></tr>
+                <tr><td>Sacharidy</td><td id="m-carbs"></td></tr>
+                <tr><td>Tuky</td><td id="m-fat"></td></tr>
+            </table>
+        </div>
+    </div>
+
+    <footer>© 2026 Burger House Kvašov | Kvašov 177</footer>
+
+    <script>
+        const burgre = [
+            { name: 'Classic', price: 5.90, desc: 'Maslová žemľa, 150g hovädzie, šalát, paradajka, cibuľa, majonéza', weight: '250g', cal: '580 kcal', p: '32g', c: '45g', f: '18g', img: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?q=80&w=640' },
+            { name: 'Bacon', price: 7.20, desc: 'Hovädzie, 2x slanina, čedar, BBQ, cibuľka', weight: '280g', cal: '750 kcal', p: '38g', c: '48g', f: '25g', img: 'https://images.unsplash.com/photo-1553979459-d2229ba7433b?q=80&w=640' },
+            { name: 'Blue Cheese', price: 7.50, desc: 'Hovädzie, niva, orechy, poľníček, hruškový džem', weight: '270g', cal: '690 kcal', p: '34g', c: '42g', f: '28g', img: 'https://images.unsplash.com/photo-1625813506062-0aeb1d7a094b?q=80&w=640' },
+            { name: 'Camembert Special', price: 7.80, desc: 'Hovädzie, grilovaný camembert, brusnicová omáčka, rukola', weight: '300g', cal: '780 kcal', p: '36g', c: '45g', f: '24g', img: 'https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?q=80&w=640' },
+            { name: 'Double Trouble', price: 10.50, desc: '2x hovädzie (300g), 4x čedar, kyslá uhorka', weight: '450g', cal: '1150 kcal', p: '82g', c: '52g', f: '58g', img: 'https://images.unsplash.com/photo-1521305916504-4a1121188589?q=80&w=640' },
+            { name: 'Chilli Inferno', price: 7.30, desc: 'Hovädzie, Jalapeños, habanero, tortilla chipsy', weight: '260g', cal: '630 kcal', p: '33g', c: '49g', f: '20g', img: 'https://images.unsplash.com/photo-1582196016295-f8c8bd4b3a99?q=80&w=640' },
+            { name: 'Mushroom', price: 7.40, desc: 'Hovädzie, šampiňóny na masle, ementál, cesnakový dip', weight: '290g', cal: '710 kcal', p: '35g', c: '43g', f: '26g', img: 'https://images.unsplash.com/photo-1596662951482-0c4ba74a6df6?q=80&w=640' },
+            { name: 'Avocado', price: 8.10, desc: 'Hovädzie, avokádo, koriander, červená cibuľa', weight: '270g', cal: '660 kcal', p: '31g', c: '46g', f: '22g', img: 'https://images.unsplash.com/photo-1512152272829-e3139592d56f?q=80&w=640' },
+            { name: 'Chicken Grill', price: 6.90, desc: 'Kuracie prsia, mozzarella, pesto, sušené paradajky', weight: '260g', cal: '520 kcal', p: '48g', c: '38g', f: '12g', img: 'https://images.unsplash.com/photo-1606787366850-de6330128bfc?q=80&w=640' },
+            { name: 'Pulled Pork', price: 7.60, desc: 'Trhané bravčové, coleslaw, BBQ omáčka', weight: '320g', cal: '690 kcal', p: '36g', c: '55g', f: '19g', img: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?q=80&w=640' }
+        ];
+
+        const napoje = [
+            { name: 'Coca-Cola', price: 2.10, desc: 'Klasický osviežujúci nápoj', weight: '0,33l', cal: '139 kcal', p: '0g', c: '35g', f: '0g', img: 'https://images.unsplash.com/photo-1622483767028-3f66f32aef97?q=80&w=640' },
+            { name: 'Fanta', price: 2.10, desc: 'Pomarančové osvieženie', weight: '0,33l', cal: '140 kcal', p: '0g', c: '34g', f: '0g', img: 'https://images.unsplash.com/photo-1624517452488-04869289c4ca?q=80&w=640' },
+            { name: 'Sprite', price: 2.10, desc: 'Citrónovo-limetková explózia', weight: '0,33l', cal: '130 kcal', p: '0g', c: '32g', f: '0g', img: 'https://images.unsplash.com/photo-1625772299848-391b6a87d7b3?q=80&w=640' },
+            { name: 'Citrónová Voda', price: 2.20, desc: 'Voda, citrón, mäta, ľad', weight: '0,5l', cal: '20 kcal', p: '0g', c: '5g', f: '0g', img: 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?q=80&w=640' },
+            { name: 'Minerálka', price: 1.80, desc: 'Prírodná sýtená voda', weight: '0,33l', cal: '0 kcal', p: '0g', c: '0g', f: '0g', img: 'https://images.unsplash.com/photo-1548839140-29a749e1cf4d?q=80&w=640' },
+            { name: 'Bazová Limča', price: 2.90, desc: 'Bazový sirup, citrón, sóda', weight: '0,5l', cal: '85 kcal', p: '0g', c: '21g', f: '0g', img: 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?q=80&w=640' }
+        ];
+
+        let cart = [];
+
+        function createCards(data, containerId) {
+            const container = document.getElementById(containerId);
+            data.forEach(item => {
+                const safeId = item.name.replace(/\s+/g, '');
+                container.innerHTML += `
+                    <div class="card">
+                        <div class="card-img" onclick="showInfo('${item.name}')">
+                            <img src="${item.img}">
+                        </div>
+                        <div class="card-body">
+                            <h3>${item.name}</h3>
+                            <div class="price">${item.price.toFixed(2)} €</div>
+                            <div class="order-zone" id="zone-${safeId}">
+                                <button class="btn-order" onclick="initOrder('${safeId}')">Objednať</button>
+                                <div class="qty-controls" id="controls-${safeId}">
+                                    <button class="qty-btn" onclick="changeQty('${safeId}', -1)">-</button>
+                                    <span class="qty-val" id="qty-${safeId}">1</span>
+                                    <button class="qty-btn" onclick="changeQty('${safeId}', 1)">+</button>
+                                    <button class="btn-ok" onclick="addToCart('${item.name}', ${item.price})">OK</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function showInfo(name) {
+            const allItems = [...burgre, ...napoje];
+            const item = allItems.find(i => i.name === name);
+            if(!item) return;
+
+            document.getElementById("m-title").innerText = item.name;
+            document.getElementById("m-desc").innerText = "Zloženie: " + item.desc;
+            document.getElementById("m-weight").innerText = item.weight;
+            document.getElementById("m-cal").innerText = item.cal;
+            document.getElementById("m-protein").innerText = item.p;
+            document.getElementById("m-carbs").innerText = item.c;
+            document.getElementById("m-fat").innerText = item.f;
+            document.getElementById("itemModal").style.display = "flex";
+        }
+
+        createCards(burgre, 'burger-container');
+        createCards(napoje, 'drinks-container');
+
+        function toggleMenu() { document.getElementById("sidebar").classList.toggle("active"); }
+        function closeMenu() { document.getElementById("sidebar").classList.remove("active"); }
+        function initOrder(id) {
+            document.querySelector(`#zone-${id} .btn-order`).style.display = 'none';
+            document.getElementById(`controls-${id}`).style.display = 'flex';
+        }
+        function changeQty(id, delta) {
+            let el = document.getElementById(`qty-${id}`);
+            let val = parseInt(el.innerText) + delta;
+            if (val < 1) val = 1;
+            el.innerText = val;
+        }
+        function addToCart(name, price) {
+            const id = name.replace(/\s+/g, '');
+            const qty = parseInt(document.getElementById(`qty-${id}`).innerText);
+            const existing = cart.find(i => i.name === name);
+            if (existing) existing.qty += qty; else cart.push({ name, price, qty });
+            
+            document.getElementById(`qty-${id}`).innerText = "1";
+            document.getElementById(`controls-${id}`).style.display = 'none';
+            document.querySelector(`#zone-${id} .btn-order`).style.display = 'block';
+            updateCartUI();
+        }
+        function updateCartUI() {
+            document.getElementById('cart-count').innerText = cart.reduce((sum, item) => sum + item.qty, 0);
+            let list = document.getElementById('cart-items-list');
+            list.innerHTML = "";
+            let total = 0;
+            cart.forEach(item => {
+                total += item.price * item.qty;
+                list.innerHTML += `<div class="cart-item"><span>${item.name} (${item.qty}ks)</span><span>${(item.price * item.qty).toFixed(2)} €</span></div>`;
+            });
+            document.getElementById('total-price').innerText = `Spolu: ${total.toFixed(2)} €`;
+        }
+        function openCart() { document.getElementById('cartModal').style.display = 'flex'; }
+        function closeCart() { document.getElementById('cartModal').style.display = 'none'; }
+        function orderFinish() {
+            if (cart.length === 0) { alert("Košík je prázdny!"); return; }
+            alert(`Objednávka prijatá!\nDoprava: ${document.getElementById('shipping').value}\nPlatba: ${document.getElementById('payment').value}\n\nKuriér na Babette vyráža z Kvašova 177!`);
+            cart = []; updateCartUI(); closeCart();
+        }
+    </script>
+</body>
+</html>
